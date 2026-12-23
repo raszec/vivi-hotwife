@@ -99,8 +99,9 @@ const server = http.createServer(async (req, res) => {
 
     if (url.pathname === "/health") return sendJson(res, 200, { ok: true, tokenConfigured: Boolean(TOKEN) });
 
-    // pagina de checkout
-    const file = path.join(__dirname, "public", "index.html");
+    // introducao (/) e checkout (/checkout.html)
+    const page = url.pathname === "/checkout.html" ? "checkout.html" : "index.html";
+    const file = path.join(__dirname, "public", page);
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
     return res.end(fs.readFileSync(file));
   } catch (err) {

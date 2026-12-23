@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vivi Hotwife — Acesso VIP</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0a0a0c;color:#f5f0f2;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100dvh;padding:24px 18px 40px}
+  .wrap{max-width:430px;margin:0 auto}
+  h1{font-size:34px;letter-spacing:.5px} h1 span{color:#ff2e63}
+  .sub{color:#b9aeb4;margin:8px 0 22px;line-height:1.45}
+  .plan{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;background:#161318;border:1.5px solid #2c232b;color:#fff;border-radius:16px;padding:16px;margin-bottom:12px;cursor:pointer;font-size:16px}
+  .plan.sel{border-color:#ff2e63;box-shadow:0 0 0 1px #ff2e63,0 8px 30px rgba(255,46,99,.25)}
+  .plan small{display:block;color:#b9aeb4;margin-top:3px}
+  .price{font-size:20px;font-weight:800;white-space:nowrap}
+  .price s{color:#8d7f88;font-size:14px;font-weight:400;margin-right:6px}
+  .off{background:#ff2e63;color:#fff;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:700}
+  label{display:block;margin:16px 0 6px;color:#d8ccd2;font-size:14px}
+  input[type=email]{width:100%;padding:15px;border-radius:14px;border:1.5px solid #2c232b;background:#161318;color:#fff;font-size:16px}
+  .adult{display:flex;gap:10px;align-items:flex-start;margin:16px 0;color:#d8ccd2;font-size:14px;line-height:1.4}
+  .adult input{width:22px;height:22px;accent-color:#ff2e63;flex:none}
+  .cta{width:100%;padding:17px;border:0;border-radius:16px;background:linear-gradient(135deg,#ff2e63,#c4003a);color:#fff;font-size:18px;font-weight:800;cursor:pointer}
+  .cta:disabled{opacity:.55}
+  .alt{display:flex;gap:10px;margin-top:12px}
+  .alt a{flex:1;text-align:center;padding:14px;border-radius:14px;border:1.5px solid #2c232b;color:#fff;text-decoration:none;font-weight:700}
+  #pix{display:none;text-align:center;background:#161318;border:1.5px solid #2c232b;border-radius:18px;padding:20px;margin-top:20px}
+  #pix img{width:min(260px,80vw);border-radius:12px;background:#fff;padding:8px}
+  #code{width:100%;margin-top:14px;padding:12px;border-radius:12px;border:1.5px solid #2c232b;background:#0a0a0c;color:#fff;font-size:12px;word-break:break-all}
+  .copy{margin-top:10px;width:100%;padding:14px;border-radius:14px;border:0;background:#fff;color:#111;font-weight:800;font-size:16px;cursor:pointer}
+  #msg{margin-top:14px;color:#ffb3c6;min-height:20px;text-align:center;line-height:1.4}
+  .fine{color:#8d7f88;font-size:12px;text-align:center;margin-top:18px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Vivi <span>Hotwife</span> 🔥</h1>
+  <p class="sub">Conteúdo exclusivo do casal, sem censura. Escolha o plano, pague no Pix e entre na hora. 😈</p>
+
+  <button class="plan sel" data-plan="mensal"><span><strong>Mensal</strong><small>30 dias de acesso</small></span><span class="price">R$ 24,90</span></button>
+  <button class="plan" data-plan="trimestral"><span><strong>Trimestral</strong> <span class="off">-15%</span><small>90 dias · R$ 14,11/mês</small></span><span class="price"><s>R$ 49,80</s>R$ 42,33</span></button>
+  <button class="plan" data-plan="vip"><span><strong>VIP</strong> <span class="off">-20%</span><small>Tudo liberado · R$ 19,92/mês</small></span><span class="price"><s>R$ 74,70</s>R$ 59,76</span></button>
+
+  <label for="email">Seu e-mail (para liberar o acesso)</label>
+  <input id="email" type="email" inputmode="email" autocomplete="email" placeholder="voce@email.com">
+  <label class="adult"><input id="adult" type="checkbox"><span>Confirmo que tenho <strong>18 anos ou mais</strong>.</span></label>
+
+  <button class="cta" id="pay">Pagar com Pix</button>
+  <div class="alt">
+    <a href="https://wa.me/5511964651224" target="_blank" rel="noopener">WhatsApp</a>
+    <a href="https://privacy.com.br/@kasalaventura" target="_blank" rel="noopener">Privacy</a>
+  </div>
+
+  <div id="pix">
+    <p><strong>Pague com o Pix abaixo</strong><br><small style="color:#b9aeb4">Escaneie o QR Code ou use o copia e cola no app do seu banco. A confirmação é automática.</small></p>
+    <img id="qr" alt="QR Code Pix" style="display:none">
+    <textarea id="code" rows="3" readonly></textarea>
+    <button class="copy" id="copy">Copiar código Pix</button>
+  </div>
+  <p id="msg"></p>
+  <p class="fine">Pagamento processado via Pix. Acesso liberado após a confirmação. Conteúdo adulto — proibido para menores de 18 anos.</p>
+</div>
+<script>
+let plan = "mensal", timer = null;
+const $ = (id) => document.getElementById(id);
+document.querySelectorAll(".plan").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".plan").forEach(x => x.classList.remove("sel"));
+  b.classList.add("sel"); plan = b.dataset.plan;
+});
+$("copy").onclick = async () => { await navigator.clipboard.writeText($("code").value); $("copy").textContent = "Copiado! ✅"; };
+$("pay").onclick = async () => {
+  $("msg").textContent = ""; $("pay").disabled = true; $("pay").textContent = "Gerando Pix...";
+  try {
+    const r = await fetch("/api/checkout", { method: "POST", headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({ plan, email: $("email").value.trim(), adult: $("adult").checked }) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || "Erro ao gerar o Pix");
+    $("pix").style.display = "block";
+    if (d.qrCodeUrl) { $("qr").src = d.qrCodeUrl; $("qr").style.display = "inline-block"; }
+    $("code").value = d.qrCopyPaste || "";
+    $("msg").textContent = "Aguardando pagamento de R$ " + d.amount.toFixed(2).replace(".", ",") + "...";
+    clearInterval(timer);
+    timer = setInterval(async () => {
+      const s = await (await fetch("/api/status/" + encodeURIComponent(d.paymentId))).json().catch(() => ({}));
+      if (s.paid) {
+        clearInterval(timer);
+        $("msg").innerHTML = "Pagamento confirmado! 🎉" + (s.accessLink ? '<br><a style="color:#ff2e63;font-weight:800" href="' + s.accessLink + '">Entrar no conteúdo VIP</a>' : "<br>Chame no WhatsApp para receber seu acesso.");
+        $("pay").textContent = "Pago ✅";
+      }
+    }, 4000);
+  } catch (e) { $("msg").textContent = e.message; }
+  $("pay").disabled = false; if ($("pay").textContent === "Gerando Pix...") $("pay").textContent = "Pagar com Pix";
+};
+</script>
+</body>
+</html>

@@ -108,8 +108,16 @@ $("pay").onclick = async () => {
       const s = await (await fetch("/api/status/" + encodeURIComponent(d.paymentId) + "?t=" + encodeURIComponent(d.orderToken || ""))).json().catch(() => ({}));
       if (s.paid) {
         clearInterval(timer);
-        $("msg").innerHTML = "Pagamento confirmado! 🎉" + (s.accessLink ? '<br><a style="color:#ff2e63;font-weight:800" href="' + s.accessLink + '">Entrar no conteúdo VIP</a>' : "<br>Chame no WhatsApp para receber seu acesso.");
-        $("pay").textContent = "Pago ✅";
+        const agora = new Date().toLocaleString("pt-BR");
+        $("pix").innerHTML =
+          '<div style="text-align:left;background:#141014;border:1px dashed #3a2b33;border-radius:14px;padding:16px;line-height:1.7">' +
+          '<p style="margin:0 0 8px;color:#7ee2a0;font-weight:800">✅ Comprovante de pagamento</p>' +
+          '<p style="margin:0"><strong>Casal Aventura</strong><br>Plano: ' + d.plan + '<br>Valor: R$ ' + d.amount.toFixed(2).replace(".", ",") +
+          '<br>Data: ' + agora + '<br>E-mail: ' + $("email").value.trim() +
+          '<br><small style="color:#b9aeb4">Código do pagamento: ' + d.paymentId + '</small></p></div>' +
+          '<button class="copy" onclick="window.print()" style="margin-top:12px">Salvar / imprimir comprovante</button>';
+        $("msg").innerHTML = "Assinatura confirmada! 🎉" + (s.accessLink ? '<br><a style="color:#ff2e63;font-weight:800;font-size:18px" href="' + s.accessLink + '">Entrar no conteúdo VIP</a>' : "<br>Chame no WhatsApp para receber seu acesso.");
+        $("pay").textContent = "Pago ✅"; $("pay").disabled = true;
       }
     }, 4000);
   } catch (e) { $("msg").textContent = e.message; }

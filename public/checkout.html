@@ -77,6 +77,7 @@
 
   <div id="pix">
     <p><strong>Pague com o Pix abaixo</strong><br><small style="color:#b9aeb4">Escaneie o QR Code ou use o copia e cola no app do seu banco. A confirmação é automática.</small></p>
+    <p style="background:#3a0d16;border:1px solid #ff2e63;border-radius:10px;padding:10px 12px;color:#ffd7e2;font-weight:700">⏰ Você tem <span id="countdown">10:00</span> para finalizar o pagamento. Depois desse prazo o código é encerrado e não será mais possível pagar por ele — será preciso gerar um novo.</p>
     <img id="qr" alt="QR Code Pix" style="display:none">
     <textarea id="code" rows="3" readonly></textarea>
     <button class="copy" id="copy">Copiar código Pix</button>
@@ -103,6 +104,8 @@ $("pay").onclick = async () => {
     if (d.qrCodeUrl) { $("qr").src = d.qrCodeUrl; $("qr").style.display = "inline-block"; }
     $("code").value = d.qrCopyPaste || "";
     $("msg").textContent = "Aguardando pagamento de R$ " + d.amount.toFixed(2).replace(".", ",") + "...";
+    let resta = 600; const cd = $("countdown");
+    const cdTimer = setInterval(() => { resta--; if (resta <= 0) { clearInterval(cdTimer); if (cd) cd.textContent = "00:00"; $("msg").textContent = "Tempo esgotado: gere um novo código para pagar."; return; } if (cd) cd.textContent = String(Math.floor(resta/60)).padStart(2,"0") + ":" + String(resta%60).padStart(2,"0"); }, 1000);
     clearInterval(timer);
     timer = setInterval(async () => {
       const s = await (await fetch("/api/status/" + encodeURIComponent(d.paymentId) + "?t=" + encodeURIComponent(d.orderToken || ""))).json().catch(() => ({}));

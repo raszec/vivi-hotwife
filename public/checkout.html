@@ -66,6 +66,10 @@
   <label class="adult"><input id="adult" type="checkbox"><span>Confirmo que tenho <strong>18 anos ou mais</strong>.</span></label>
 
   <button class="cta" id="pay">Pagar com Pix</button>
+  <p style="display:flex;align-items:center;justify-content:center;gap:7px;margin:12px 0 0;color:#7ee2a0;font-size:13px;font-weight:600">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+    Ambiente seguro · pagamento criptografado via Pix
+  </p>
   <div class="alt">
     <a href="https://wa.me/5511964651224" target="_blank" rel="noopener">WhatsApp</a>
     <a href="https://privacy.com.br/@kasalaventura" target="_blank" rel="noopener">Privacy</a>
@@ -101,7 +105,7 @@ $("pay").onclick = async () => {
     $("msg").textContent = "Aguardando pagamento de R$ " + d.amount.toFixed(2).replace(".", ",") + "...";
     clearInterval(timer);
     timer = setInterval(async () => {
-      const s = await (await fetch("/api/status/" + encodeURIComponent(d.paymentId))).json().catch(() => ({}));
+      const s = await (await fetch("/api/status/" + encodeURIComponent(d.paymentId) + "?t=" + encodeURIComponent(d.orderToken || ""))).json().catch(() => ({}));
       if (s.paid) {
         clearInterval(timer);
         $("msg").innerHTML = "Pagamento confirmado! 🎉" + (s.accessLink ? '<br><a style="color:#ff2e63;font-weight:800" href="' + s.accessLink + '">Entrar no conteúdo VIP</a>' : "<br>Chame no WhatsApp para receber seu acesso.");

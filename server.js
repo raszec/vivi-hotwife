@@ -10,6 +10,7 @@ const TOKEN = process.env.DOMINIPAY_TOKEN || "";
 const PORT = process.env.PORT || 3000;
 const PUBLIC_URL = (process.env.PUBLIC_URL || "").replace(/\/$/, "");
 const ACCESS_LINK = process.env.ACCESS_LINK || "";
+const PANEL_KEY = process.env.PANEL_KEY || "";
 const API = "https://public-api-prod.dominipay.com.br";
 // segredo p/ assinar pedidos: derivado do token, nunca sai do servidor
 const SECRET = crypto.createHash("sha256").update("ca-order:" + TOKEN).digest();
@@ -125,6 +126,31 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { paymentId: id, status: data.status, paid, accessLink: paid ? ACCESS_LINK : null });
     }
 
+
+    if (url.pathname === "/api/painel") {
+      if (req.method !== "GET") return sendJson(res, 405, { error: "Metodo nao permitido" });
+      if (rateLimited(ip, "painel", 30, 60 * 1000)) return sendJson(res, 429, { error: "Muitas consultas" });
+      const key = req.headers["x-panel-key"] || url.searchParams.get("k") || "";
+      if (!PANEL_KEY || key !== PANEL_KEY) return sendJson(res, 403, { error: "Acesso negado" });
+      const { status, data } = await dominipay("GET", "/api-public/payments?page=1&limit=30");
+      if (status >= 400) return sendJson(res, 502, { error: "Nao foi possivel consultar" });
+      const items = Array.isArray(data) ? data : (data.items || data.payments || data.data || []);
+      const clean = items.map((i) => ({
+        amount: Number(i.amount ?? i.value ?? 0),
+        status: String(i.status || ""),
+        payer: (i.payer && (i.payer.name || i.payer)) || i.payerName || null,
+        createdAt: i.createdAt || i.created_at || null,
+      }));
+      const paid = clean.filter((i) => isPaid(i.status));
+      return sendJson(res, 200, {
+        updatedAt: new Date().toISOString(),
+        totalPaid: paid.reduce((a, i) => a + i.amount, 0),
+        paidCount: paid.length,
+        pendingCount: clean.filter((i) => String(i.status).toLowerCase() === "pending").length,
+        items: clean,
+      });
+    }
+
     if (url.pathname === "/api/webhook" && req.method === "POST") {
       // webhook nao e confiado: so registra; a liberacao sempre confere na DominiPay
       const body = await readBody(req);
@@ -135,8 +161,8 @@ const server = http.createServer(async (req, res) => {
 
     if (url.pathname === "/health") return sendJson(res, 200, { ok: true });
 
-    if (url.pathname !== "/" && url.pathname !== "/checkout.html") return sendJson(res, 404, { error: "Nao encontrado" });
-    const page = url.pathname === "/checkout.html" ? "checkout.html" : "index.html";
+    if (url.pathname !== "/" && url.pathname !== "/checkout.html" && url.pathname !== "/links.html" && url.pathname !== "/links" && url.pathname !== "/painel" && url.pathname !== "/painel.html") return sendJson(res, 404, { error: "Nao encontrado" });
+    const page = url.pathname === "/checkout.html" ? "checkout.html" : (url.pathname.startsWith("/painel") ? "painel.html" : (url.pathname.startsWith("/links") ? "links.html" : "index.html"));
     res.writeHead(200, { ...HEADERS, "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" });
     return res.end(fs.readFileSync(path.join(__dirname, "public", page)));
   } catch (err) {

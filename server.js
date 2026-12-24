@@ -159,6 +159,10 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { ok: true });
     }
 
+    if (url.pathname === "/painel-icon.png") {
+      res.writeHead(200, { ...HEADERS, "Content-Type": "image/png", "Cache-Control": "public, max-age=86400" });
+      return res.end(fs.readFileSync(path.join(__dirname, "public", "painel-icon.png")));
+    }
     if (url.pathname === "/health") return sendJson(res, 200, { ok: true });
 
     if (url.pathname !== "/" && url.pathname !== "/checkout.html" && url.pathname !== "/links.html" && url.pathname !== "/links" && url.pathname !== "/painel" && url.pathname !== "/painel.html") return sendJson(res, 404, { error: "Nao encontrado" });

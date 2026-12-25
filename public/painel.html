@@ -89,6 +89,7 @@ a{color:inherit;text-decoration:none}
 .klabel{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);display:flex;align-items:center;gap:8px}
 .klabel svg{width:16px;height:16px}
 .bignum{font-size:clamp(32px,7vw,42px);font-weight:800;letter-spacing:-.02em;margin:10px 0 2px;font-variant-numeric:tabular-nums}
+.upd{margin-top:12px;width:100%;padding:12px;border:0;border-radius:12px;background:linear-gradient(90deg,#22d3ee,#a78bfa);color:#06121a;font-weight:900;font-size:15px;cursor:pointer}.upd:active{transform:scale(.98)}.upd:disabled{opacity:.6}.upd.top{margin:14px 0 4px}.pixrecent{margin-top:12px;font-size:13px}.pixrecent div{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid rgba(255,255,255,.12)}
 .bignum small{font-size:17px;color:var(--mut);font-weight:600}
 .note{color:var(--mut);font-size:13px;line-height:1.55;margin:6px 0 0}
 .tag{display:inline-block;margin-top:12px;padding:5px 10px;border-radius:999px;font-size:11.5px;font-weight:600;
@@ -254,6 +255,7 @@ input[type=range]{width:100%;accent-color:var(--violet);height:36px;cursor:point
     </div>
   </header>
 
+  <button class="upd top" id="btn-update-all" type="button">↻ Atualizar todas as informações</button>
   <div class="statusrow">
     <span class="pill"><span class="dot"></span> Bot Rasec online · Northflank</span>
     <span class="pill"><span class="dot cyan"></span> Site de vendas no ar</span>
@@ -276,9 +278,9 @@ input[type=range]{width:100%;accent-color:var(--violet);height:36px;cursor:point
       <article class="card reveal">
         <div class="glow" style="background:#22d3ee"></div>
         <div class="klabel"><svg viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg> Pix · DominiPay</div>
-        <div class="bignum"><small>R$</small> <span data-count="147.90" data-dec="2">0</span></div>
-        <p class="note">Saldo na conta na leitura de <b style="color:var(--txt)">24/12</b> · checkout do site</p>
-        <span class="tag cyan">Última leitura registrada</span>
+        <div class="bignum"><small>R$</small> <span id="domini-inicio" data-count="187.65" data-dec="2">187,65</span></div>
+        <p class="note">Saldo atual em conta · <span class="domini-updated">atualiza no botão abaixo</span></p>
+        <button class="upd btn-pix" type="button">↻ Atualizar Pix recentes</button>
       </article>
     </div>
 
@@ -345,9 +347,9 @@ input[type=range]{width:100%;accent-color:var(--violet);height:36px;cursor:point
       <article class="card">
         <div class="glow" style="background:#22d3ee"></div>
         <div class="klabel">Pix · DominiPay</div>
-        <div class="bignum"><small>R$</small> 147,90</div>
-        <p class="note">Saldo na leitura de <b style="color:var(--txt)">24/12</b> · pagamentos do checkout do site</p>
-        <span class="tag cyan">Monitoramento a cada 30 min</span>
+        <div class="bignum"><small>R$</small> <span id="domini-vendas">187,65</span></div>
+        <p class="note">Saldo atual em conta · <span class="domini-updated">atualiza no botão abaixo</span></p>
+        <button class="upd btn-pix" type="button">↻ Atualizar Pix recentes</button><div class="pixrecent" id="pix-recent"></div>
       </article>
     </div>
 
@@ -810,26 +812,28 @@ $("#photo-copy").addEventListener("click",function(){
 </script>
 <script>
 (function(){
-  var key=localStorage.getItem('painelKey');
-  if(!key){ key=prompt('Senha do painel'); if(key) localStorage.setItem('painelKey',key); }
-  if(!key) return;
-  fetch('/api/painel',{headers:{'x-panel-key':key}}).then(function(r){
-    if(r.status===403){ localStorage.removeItem('painelKey'); return null; }
-    return r.json();
-  }).then(function(d){
-    if(!d||!d.items) return;
-    var box=document.createElement('div');
-    box.style.cssText='position:fixed;left:12px;right:12px;bottom:86px;z-index:9999;background:rgba(10,10,20,.92);border:1px solid #00e5ff;border-radius:16px;padding:14px;color:#fff;font-family:system-ui;box-shadow:0 0 24px rgba(0,229,255,.35)';
-    var last=d.items.slice(0,5).map(function(i){
-      var dt=i.createdAt?new Date(i.createdAt).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
-      return '<div style="display:flex;justify-content:space-between;padding:4px 0;border-top:1px solid rgba(255,255,255,.12)"><span>'+dt+' '+(i.payer||'')+'</span><b>R$ '+i.amount.toFixed(2).replace('.',',')+' · '+i.status+'</b></div>';
-    }).join('');
-    box.innerHTML='<div style="font-weight:800;color:#00e5ff">Pix ao vivo · atualizado agora</div>'
-      +'<div style="font-size:26px;font-weight:900;margin:6px 0">R$ '+d.totalPaid.toFixed(2).replace('.',',')+' <small style="font-size:13px;color:#9be7ff">em '+d.paidCount+' pagamentos</small></div>'
-      +'<div style="color:#ffd166">Pendentes: '+d.pendingCount+'</div>'+last
-      +'<button onclick="this.parentNode.remove()" style="margin-top:10px;width:100%;padding:10px;border:0;border-radius:10px;background:#00e5ff;font-weight:800">Fechar</button>';
-    document.body.appendChild(box);
-  }).catch(function(){});
+  function fmt(v){return Number(v||0).toFixed(2).replace('.',',');}
+  function key(){var k=localStorage.getItem('painelKey');if(!k){k=prompt('Senha do painel');if(k)localStorage.setItem('painelKey',k);}return k;}
+  function render(d){
+    if(d.balance!=null){var a=document.getElementById('domini-inicio'),b=document.getElementById('domini-vendas');if(a)a.textContent=fmt(d.balance);if(b)b.textContent=fmt(d.balance);}
+    var now=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+    document.querySelectorAll('.domini-updated').forEach(function(e){e.textContent='atualizado às '+now;});
+    var box=document.getElementById('pix-recent');
+    if(box&&d.items){box.innerHTML='<div style="border:0;color:#9be7ff;font-weight:800"><span>Pix recentes · '+d.paidCount+' pagos · '+d.pendingCount+' pendentes</span></div>'+d.items.slice(0,8).map(function(i){var dt=i.createdAt?new Date(i.createdAt).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';var st=i.status==='approved'?'pago':(i.status==='pending'?'pendente':i.status);return '<div><span>'+dt+' '+(i.payer||'')+'</span><b>R$ '+fmt(i.amount)+' · '+st+'</b></div>';}).join('');}
+  }
+  function load(btn){
+    var k=key();if(!k)return Promise.resolve();
+    if(btn){btn.disabled=true;btn.dataset.t=btn.textContent;btn.textContent='Atualizando…';}
+    return fetch('/api/painel',{headers:{'x-panel-key':k}}).then(function(r){
+      if(r.status===403){localStorage.removeItem('painelKey');alert('Senha errada. Toca de novo pra digitar.');return null;}
+      return r.json();
+    }).then(function(d){if(d)render(d);}).catch(function(){alert('Não consegui atualizar agora. Tenta de novo.');})
+    .finally(function(){if(btn){btn.disabled=false;btn.textContent=btn.dataset.t;}});
+  }
+  document.querySelectorAll('.btn-pix').forEach(function(b){b.addEventListener('click',function(){load(b);});});
+  var all=document.getElementById('btn-update-all');
+  if(all)all.addEventListener('click',function(){load(all).then(function(){location.reload();});});
+  if(localStorage.getItem('painelKey'))load(null);
 })();
 </script></body>
 </html>

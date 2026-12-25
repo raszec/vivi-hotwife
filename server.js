@@ -132,7 +132,10 @@ const server = http.createServer(async (req, res) => {
       if (rateLimited(ip, "painel", 30, 60 * 1000)) return sendJson(res, 429, { error: "Muitas consultas" });
       const key = req.headers["x-panel-key"] || url.searchParams.get("k") || "";
       if (!PANEL_KEY || key !== PANEL_KEY) return sendJson(res, 403, { error: "Acesso negado" });
-      const { status, data } = await dominipay("GET", "/api-public/payments?page=1&limit=30");
+      const [{ status, data }, bal] = await Promise.all([
+        dominipay("GET", "/api-public/payments?page=1&limit=30"),
+        dominipay("GET", "/api-public/balance"),
+      ]);
       if (status >= 400) return sendJson(res, 502, { error: "Nao foi possivel consultar" });
       const items = Array.isArray(data) ? data : (data.items || data.payments || data.data || []);
       const clean = items.map((i) => ({
@@ -147,6 +150,7 @@ const server = http.createServer(async (req, res) => {
         totalPaid: paid.reduce((a, i) => a + i.amount, 0),
         paidCount: paid.length,
         pendingCount: clean.filter((i) => String(i.status).toLowerCase() === "pending").length,
+        balance: bal.status < 400 && bal.data ? Number(bal.data.availableBalance ?? bal.data.postedBalance ?? 0) : null,
         items: clean,
       });
     }

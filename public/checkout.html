@@ -115,8 +115,8 @@ $("pay").onclick = async () => {
     const d = await r.json();
     if (!r.ok) throw new Error(d.error || "Erro ao gerar o Pix");
     $("pix").innerHTML =
+      '<p style="background:#3a0d16;border:1px solid #ff2e63;border-radius:10px;padding:10px 12px;color:#ffd7e2;font-weight:700;margin-top:0">⏰ Você tem <span id="countdown">10:00</span> para finalizar o pagamento.</p>' +
       '<p><strong>Pague com o Pix abaixo</strong><br><small style="color:#b9aeb4">Escaneie o QR Code ou use o copia e cola no app do seu banco. A confirmação é automática.</small></p>' +
-      '<p style="background:#3a0d16;border:1px solid #ff2e63;border-radius:10px;padding:10px 12px;color:#ffd7e2;font-weight:700">⏰ Você tem <span id="countdown">10:00</span> para finalizar o pagamento.</p>' +
       (d.qrCodeUrl ? '<img id="qr" alt="QR Code Pix" src="' + d.qrCodeUrl + '" style="width:min(300px,85vw);background:#fff;border-radius:14px;padding:10px">' : '') +
       '<textarea id="code" rows="3" readonly style="width:100%;margin-top:12px;padding:12px;border-radius:12px;border:1.5px solid #2c232b;background:#161318;color:#fff;font-size:13px">' + (d.qrCopyPaste || "") + '</textarea>' +
       '<button class="copy" id="copy" style="width:100%;margin-top:12px;padding:16px;border:0;border-radius:14px;font-size:16px;font-weight:800;background:linear-gradient(135deg,#ff2e63,#c4003a);color:#fff">Copiar código Pix</button>';

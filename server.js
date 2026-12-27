@@ -258,7 +258,9 @@ const server = http.createServer(async (req, res) => {
 
       const payload = { amount: p.amount };
       if (PUBLIC_URL) payload.webhookUrl = `${PUBLIC_URL}/api/webhook`;
-      const { status, data } = await dominipay("POST", "/api-public/payments", payload);
+      let { status, data } = await dominipay("POST", "/api-public/payments", payload);
+      if (status >= 400 && payload.webhookUrl) { console.error("dominipay com webhook falhou", status, JSON.stringify(data).slice(0,300)); delete payload.webhookUrl; ({ status, data } = await dominipay("POST", "/api-public/payments", payload)); }
+      if (status >= 400) console.error("dominipay falhou", status, JSON.stringify(data).slice(0,300));
       const id = data.id || data.paymentId || data._id;
       if (status >= 400 || !id) return sendJson(res, 502, { error: "Nao foi possivel gerar o Pix. Tente de novo." });
       orders.set(String(id), { plan, amount: p.amount, email, status: "pending", createdAt: Date.now() });

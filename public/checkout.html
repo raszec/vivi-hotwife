@@ -99,14 +99,14 @@ document.querySelectorAll(".plan").forEach(b => b.onclick = () => {
 });
 $("copy").onclick = async () => { await navigator.clipboard.writeText($("code").value); $("copy").textContent = "Copiado! ✅"; };
 $("pay").onclick = async () => {
-  $("msg").textContent = ""; $("pay").disabled = true; $("pay").textContent = "Gerando Pix..."; const pixTab = window.open("", "_blank"); if (pixTab) pixTab.document.write("<p style=\"font-family:sans-serif;background:#0b090c;color:#fff;padding:24px\">Gerando seu Pix...</p>");
+  $("msg").textContent = ""; $("pay").disabled = true; $("pay").textContent = "Gerando Pix..."; try { localStorage.setItem("pixPending", String(Date.now())); localStorage.removeItem("pixOrder"); } catch(e) {} const pixTab = window.open("/checkout", "_blank");
   try {
     const r = await fetch("/api/checkout", { method: "POST", headers: {"Content-Type":"application/json"},
       body: JSON.stringify({ plan, email: $("email").value.trim(), adult: $("adult").checked }) });
     const d = await r.json();
     if (!r.ok) throw new Error(d.error || "Erro ao gerar o Pix");
     try { localStorage.setItem("pixOrder", JSON.stringify({ ...d, email: $("email").value.trim(), createdAt: Date.now() })); } catch(e) {}
-    if (pixTab && !pixTab.closed) { pixTab.location.href = "/checkout"; $("msg").textContent = "Seu Pix abriu em outra aba. Pague por lá — a confirmação é automática."; }
+    if (pixTab && !pixTab.closed) { $("msg").textContent = "Seu Pix abriu em outra aba. Pague por lá — a confirmação é automática."; }
     else { $("msg").textContent = "Seu Pix abriu em outra aba. Pague por lá — a confirmação é automática."; }
     $("pay").disabled = false; $("pay").textContent = "Pagar com Pix"; return;
     if (d.qrCodeUrl) { $("qr").src = d.qrCodeUrl; $("qr").style.display = "inline-block"; }

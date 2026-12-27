@@ -42,7 +42,15 @@ body::before{content:"♡  ♡   ♡";position:fixed;top:8px;left:14px;font-size
 const $ = (id) => document.getElementById(id);
 let d = null;
 try { d = JSON.parse(localStorage.getItem("pixOrder") || "null"); } catch(e) {}
-if (!d || !d.paymentId) {
+const pending = Number(localStorage.getItem("pixPending") || 0);
+if ((!d || !d.paymentId) && pending && Date.now() - pending < 120000) {
+  document.querySelector(".card").innerHTML = "<h1>Gerando seu Pix...</h1><p class='sub'>Só um instante, seu código já aparece aqui.</p>";
+  const wait = setInterval(() => {
+    let nd = null; try { nd = JSON.parse(localStorage.getItem("pixOrder") || "null"); } catch(e) {}
+    if (nd && nd.paymentId) { clearInterval(wait); location.reload(); }
+    if (Date.now() - pending > 120000) { clearInterval(wait); location.reload(); }
+  }, 400);
+} else if (!d || !d.paymentId) {
   document.querySelector(".card").innerHTML = "<h1>Nenhum Pix gerado</h1><p class='sub'>Volte para a página de pagamento e gere um novo código.</p><button onclick=\"location.href='/pagamento'\">Ir para o pagamento</button>";
 } else {
   if (d.qrCodeUrl) { $("qr").src = d.qrCodeUrl; $("qr").style.display = "inline-block"; }

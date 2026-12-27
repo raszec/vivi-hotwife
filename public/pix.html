@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pague com Pix — Viviane Hotwife</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;background:#0b090c;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:20px 16px 40px}
+  .card{max-width:430px;margin:0 auto;text-align:center}
+  h1{font-size:22px;margin:8px 0 4px} .sub{color:#b9aeb4;font-size:14px;margin:0 0 16px}
+  .timer{background:#3a0d16;border:1px solid #ff2e63;border-radius:10px;padding:12px;color:#ffd7e2;font-weight:700;line-height:1.5}
+  .timer b{font-size:22px}
+  img#qr{width:min(300px,85vw);background:#fff;border-radius:14px;padding:10px;margin:18px 0 6px}
+  textarea{width:100%;margin-top:12px;padding:12px;border-radius:12px;border:1.5px solid #2c232b;background:#161318;color:#fff;font-size:13px;resize:none}
+  button{width:100%;margin-top:12px;padding:16px;border:0;border-radius:14px;font-size:16px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#ff2e63,#c4003a);color:#fff}
+  button:disabled{opacity:.6}
+  #msg{margin-top:16px;line-height:1.6}
+  input[type=password]{width:100%;margin-top:12px;padding:15px;border-radius:14px;border:1.5px solid #2c232b;background:#161318;color:#fff;font-size:16px}
+  a{color:#ff2e63;font-weight:800}
+  .fine{color:#8a7f86;font-size:12px;margin-top:22px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Pague com o Pix abaixo</h1>
+  <p class="sub">Escaneie o QR Code ou use o copia e cola no app do seu banco.<br>A confirmação é automática — não feche esta aba.</p>
+  <div class="timer">⏰ Você tem <b id="countdown">10:00</b> para finalizar o pagamento.<br><small>Depois desse prazo o código é encerrado e será preciso gerar um novo.</small></div>
+  <img id="qr" alt="QR Code Pix" style="display:none">
+  <textarea id="code" rows="3" readonly></textarea>
+  <button id="copy">Copiar código Pix</button>
+  <p id="msg">Aguardando pagamento...</p>
+  <p class="fine">Pagamento processado via Pix. Acesso liberado após a confirmação.<br>Conteúdo adulto — proibido para menores de 18 anos.</p>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+let d = null;
+try { d = JSON.parse(localStorage.getItem("pixOrder") || "null"); } catch(e) {}
+if (!d || !d.paymentId) {
+  document.querySelector(".card").innerHTML = "<h1>Nenhum Pix gerado</h1><p class='sub'>Volte para a página de pagamento e gere um novo código.</p><button onclick=\"location.href='/pagamento'\">Ir para o pagamento</button>";
+} else {
+  if (d.qrCodeUrl) { $("qr").src = d.qrCodeUrl; $("qr").style.display = "inline-block"; }
+  $("code").value = d.qrCopyPaste || "";
+  $("msg").textContent = "Aguardando pagamento de R$ " + Number(d.amount).toFixed(2).replace(".", ",") + "...";
+  $("copy").onclick = async () => { await navigator.clipboard.writeText($("code").value); $("copy").textContent = "Copiado! ✅"; };
+  const deadline = (d.createdAt || Date.now()) + 600000;
+  const cdTimer = setInterval(() => {
+    const resta = Math.max(0, Math.round((deadline - Date.now()) / 1000));
+    $("countdown").textContent = String(Math.floor(resta/60)).padStart(2,"0") + ":" + String(resta%60).padStart(2,"0");
+    if (resta <= 0) { clearInterval(cdTimer); $("msg").innerHTML = "Tempo esgotado: <a href='/pagamento'>gere um novo código</a> para pagar."; }
+  }, 500);
+  const timer = setInterval(async () => {
+    const s = await (await fetch("/api/status/" + encodeURIComponent(d.paymentId) + "?t=" + encodeURIComponent(d.orderToken || ""))).json().catch(() => ({}));
+    if (s.paid) {
+      clearInterval(timer); clearInterval(cdTimer);
+      const agora = new Date().toLocaleString("pt-BR");
+      document.querySelector(".card").innerHTML =
+        '<div style="text-align:left;background:#141014;border:1px dashed #3a2b33;border-radius:14px;padding:16px;line-height:1.7">' +
+        '<p style="margin:0 0 8px;color:#7ee2a0;font-weight:800">✅ Comprovante de pagamento</p>' +
+        '<p style="margin:0"><strong>Viviane Hotwife</strong><br>Plano: ' + d.plan + '<br>Valor: R$ ' + Number(d.amount).toFixed(2).replace(".", ",") +
+        '<br>Data: ' + agora + '<br>E-mail: ' + (d.email || "") +
+        '<br><small style="color:#b9aeb4">Código do pagamento: ' + d.paymentId + '</small></p></div>' +
+        '<button onclick="window.print()">Salvar / imprimir comprovante</button>' +
+        '<p id="msg">Assinatura confirmada! 🎉<br>Crie sua senha para entrar nas fotos aqui no site:' +
+        '<input id="newpass" type="password" autocomplete="new-password" placeholder="Crie uma senha (mín. 6 caracteres)">' +
+        '<button id="create-access">Criar meu acesso e ver as fotos</button>' +
+        '<br><small style="color:#b9aeb4">Seu login é o e-mail ' + (d.email || "") + '</small>' +
+        (s.accessLink ? '<br><br>Também tem o canal VIP no Telegram: <a href="' + s.accessLink + '">entrar no canal</a>' : "") + '</p>';
+      $("create-access").onclick = async () => {
+        const btn = $("create-access"); btn.disabled = true; btn.textContent = "Criando...";
+        const r = await fetch("/api/register", { method: "POST", headers: {"Content-Type":"application/json"},
+          body: JSON.stringify({ paymentId: d.paymentId, orderToken: d.orderToken, email: d.email, password: $("newpass").value }) });
+        const rd = await r.json().catch(() => ({}));
+        if (r.ok) { location.href = "/fotos"; return; }
+        btn.disabled = false; btn.textContent = "Criar meu acesso e ver as fotos";
+        alert(rd.error || "Não foi possível criar o acesso");
+      };
+    }
+  }, 4000);
+}
+</script>
+</body>
+</html>

@@ -98,17 +98,14 @@ document.querySelectorAll(".plan").forEach(b => b.onclick = () => {
   b.classList.add("sel"); plan = b.dataset.plan;
 });
 $("copy").onclick = async () => { await navigator.clipboard.writeText($("code").value); $("copy").textContent = "Copiado! ✅"; };
-$("pay").onclick = async () => {
-  $("msg").textContent = ""; $("pay").disabled = true; $("pay").textContent = "Gerando Pix..."; try { localStorage.setItem("pixPending", String(Date.now())); localStorage.removeItem("pixOrder"); } catch(e) {} const pixTab = window.open("/checkout", "_blank");
+$("pay").onclick = () => {
+  const email = $("email").value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $("msg").textContent = "Preencha um e-mail válido."; return; }
+  if (!$("adult").checked) { $("msg").textContent = "Confirme que você tem 18 anos ou mais."; return; }
+  $("msg").textContent = "Seu Pix abriu em outra aba. Pague por lá — a confirmação é automática.";
+  window.open("/checkout?plan=" + encodeURIComponent(plan) + "&email=" + encodeURIComponent(email), "_blank");
+  return;
   try {
-    const r = await fetch("/api/checkout", { method: "POST", headers: {"Content-Type":"application/json"},
-      body: JSON.stringify({ plan, email: $("email").value.trim(), adult: $("adult").checked }) });
-    const d = await r.json();
-    if (!r.ok) throw new Error(d.error || "Erro ao gerar o Pix");
-    try { localStorage.setItem("pixOrder", JSON.stringify({ ...d, email: $("email").value.trim(), createdAt: Date.now() })); } catch(e) {}
-    if (pixTab && !pixTab.closed) { $("msg").textContent = "Seu Pix abriu em outra aba. Pague por lá — a confirmação é automática."; }
-    else { $("msg").textContent = "Seu Pix abriu em outra aba. Pague por lá — a confirmação é automática."; }
-    $("pay").disabled = false; $("pay").textContent = "Pagar com Pix"; return;
     if (d.qrCodeUrl) { $("qr").src = d.qrCodeUrl; $("qr").style.display = "inline-block"; }
     $("code").value = d.qrCopyPaste || "";
     $("msg").textContent = "Aguardando pagamento de R$ " + d.amount.toFixed(2).replace(".", ",") + "...";

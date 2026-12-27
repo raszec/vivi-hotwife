@@ -43,7 +43,20 @@ const $ = (id) => document.getElementById(id);
 let d = null;
 try { d = JSON.parse(localStorage.getItem("pixOrder") || "null"); } catch(e) {}
 const pending = Number(localStorage.getItem("pixPending") || 0);
-if ((!d || !d.paymentId) && pending && Date.now() - pending < 120000) {
+const qs = new URLSearchParams(location.search);
+if ((!d || !d.paymentId) && qs.get("plan") && qs.get("email")) {
+  document.querySelector(".card").innerHTML = "<h1>Gerando seu Pix...</h1><p class='sub'>Só um instante, seu código já aparece aqui.</p>";
+  fetch("/api/checkout", { method: "POST", headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({ plan: qs.get("plan"), email: qs.get("email"), adult: true }) })
+    .then(r => r.json().then(dd => ({ ok: r.ok, dd })))
+    .then(({ ok, dd }) => {
+      if (!ok) throw new Error(dd.error || "Erro ao gerar o Pix");
+      try { localStorage.setItem("pixOrder", JSON.stringify({ ...dd, email: qs.get("email"), createdAt: Date.now() })); } catch(e) {}
+      history.replaceState(null, "", "/checkout");
+      location.reload();
+    })
+    .catch(e => { document.querySelector(".card").innerHTML = "<h1>Não deu pra gerar</h1><p class='sub'>" + e.message + "</p><button onclick=\"location.href='/pagamento'\">Voltar e tentar de novo</button>"; });
+} else if ((!d || !d.paymentId) && pending && Date.now() - pending < 120000) {
   document.querySelector(".card").innerHTML = "<h1>Gerando seu Pix...</h1><p class='sub'>Só um instante, seu código já aparece aqui.</p>";
   const wait = setInterval(() => {
     let nd = null; try { nd = JSON.parse(localStorage.getItem("pixOrder") || "null"); } catch(e) {}

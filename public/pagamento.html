@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Viviane Hotwife — Pague com Pix</title>
+<meta name="description" content="Finalize seu pagamento Pix e libere o acesso VIP.">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0a0a0c;color:#f5f0f2;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100dvh;padding:24px 18px 40px}
+  body{background:radial-gradient(ellipse at 18% 12%,#6b0010 0%,#1c0006 42%,#000 100%) fixed}
+  body::before{content:"♡  ♡   ♡";position:fixed;top:8px;left:14px;font-size:54px;letter-spacing:34px;color:#ff1a2e;text-shadow:0 0 12px #ff0022,0 0 30px #ff0022;opacity:.55;pointer-events:none;z-index:0}
+  .wrap{max-width:430px;margin:0 auto;position:relative;z-index:1}
+  .tag{display:inline-block;background:#ff2e63;color:#fff;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:800;letter-spacing:.6px}
+  .hero{background:linear-gradient(160deg,#2b0a18,#161318 60%);border:1.5px solid #3a1f2e;border-radius:22px;padding:24px 20px;margin-bottom:16px;text-align:center}
+  h1{font-size:30px;letter-spacing:.5px;margin-top:12px} h1 span{color:#ff2e63}
+  .sub{color:#b9aeb4;margin-top:8px;line-height:1.45;font-size:15px}
+  .card{background:#161318;border:1.5px solid #2c232b;border-radius:18px;padding:20px;text-align:center}
+  .summary{display:flex;justify-content:space-between;gap:12px;text-align:left;background:#0a0a0c;border:1.5px solid #2c232b;border-radius:14px;padding:14px 16px;margin-bottom:16px}
+  .summary small{display:block;color:#b9aeb4;margin-top:2px;word-break:break-all}
+  .amount{font-size:22px;font-weight:800;white-space:nowrap}
+  .timer-box{background:#3a0d16;border:1px solid #ff2e63;border-radius:14px;padding:14px 12px;color:#ffd7e2;font-weight:700;line-height:1.45}
+  .timer{font-size:42px;font-weight:900;letter-spacing:2px;color:#fff;line-height:1.1;font-variant-numeric:tabular-nums}
+  .timer.urgent{color:#ff2e63}
+  .bar{height:8px;border-radius:99px;background:#2c232b;overflow:hidden;margin-top:10px}
+  .bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff2e63,#c4003a);border-radius:99px;transition:width 1s linear}
+  .qr{margin:20px auto 6px;width:min(280px,82vw);aspect-ratio:1;background:#fff;border-radius:16px;padding:12px;display:grid;place-items:center}
+  .qr img{width:100%;height:100%;object-fit:contain;border-radius:8px}
+  .hint{color:#b9aeb4;font-size:14px;line-height:1.45;margin-top:10px}
+  label{display:block;text-align:left;margin:18px 0 6px;color:#d8ccd2;font-size:14px;font-weight:700}
+  #code{width:100%;padding:12px;border-radius:12px;border:1.5px solid #2c232b;background:#0a0a0c;color:#fff;font-size:12px;word-break:break-all;resize:none}
+  .copy{margin-top:10px;width:100%;padding:16px;border-radius:14px;border:0;background:linear-gradient(135deg,#ff2e63,#c4003a);color:#fff;font-weight:800;font-size:17px;cursor:pointer}
+  .copy:active{transform:scale(.99)}
+  .status{margin-top:16px;color:#ffb3c6;min-height:22px;line-height:1.45;font-weight:600}
+  .status .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff2e63;margin-right:7px;animation:pulse 1.4s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+  .fine{color:#8d7f88;font-size:12px;text-align:center;margin-top:18px;line-height:1.5}
+  .demo{display:none;background:#3a2b0d;border:1.5px dashed #ffb02e;color:#ffe1a8;border-radius:14px;padding:12px 14px;margin-bottom:16px;text-align:center;font-weight:700;line-height:1.45}
+  .demo button{margin-top:10px;width:100%;padding:13px;border-radius:12px;border:0;background:#ffb02e;color:#211600;font-weight:800;font-size:15px;cursor:pointer}
+  .receipt{text-align:left;background:#141014;border:1px dashed #3a2b33;border-radius:14px;padding:16px;line-height:1.7}
+  .receipt .ok{color:#7ee2a0;font-weight:800;margin-bottom:8px}
+  input[type=password]{width:100%;margin-top:12px;padding:15px;border-radius:14px;border:1.5px solid #2c232b;background:#161318;color:#fff;font-size:16px}
+  .back{display:block;margin-top:14px;padding:14px;border-radius:14px;border:1.5px solid #2c232b;color:#fff;text-decoration:none;font-weight:700;text-align:center}
+  .expired .qr,.expired #code,.expired .copy{opacity:.35;pointer-events:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="demo" id="demo">
+    PROTÓTIPO — Pix de exemplo, não pague.<br>
+    <small>É assim que o cliente vai ver a nova página.</small>
+    <button id="simulate" type="button">Simular pagamento aprovado (protótipo)</button>
+  </div>
+
+  <div class="hero">
+    <span class="tag">PAGAMENTO PIX 🔞</span>
+    <h1>Falta só <span>pagar</span> 😈</h1>
+    <p class="sub">Escaneie o QR Code ou use o copia e cola no app do seu banco. A confirmação é automática e o acesso libera aqui mesmo.</p>
+  </div>
+
+  <main class="card" id="card">
+    <div class="summary">
+      <div><strong id="plan">Plano</strong><small id="email"></small></div>
+      <div class="amount" id="amount">R$ —</div>
+    </div>
+
+    <div class="timer-box">
+      ⏰ Você tem
+      <div class="timer" id="countdown">10:00</div>
+      para finalizar o pagamento
+      <div class="bar"><i id="bar"></i></div>
+      <small>Depois desse prazo o código é encerrado e será preciso gerar um novo.</small>
+    </div>
+
+    <div class="qr"><img id="qr" alt="QR Code Pix"></div>
+    <p class="hint">Aponte a câmera do celular ou abra o app do banco e escolha <strong>Pix → Ler QR Code</strong>.</p>
+
+    <label for="code">Ou pague com o Pix copia e cola:</label>
+    <textarea id="code" rows="3" readonly></textarea>
+    <button class="copy" id="copy" type="button">Copiar código Pix</button>
+
+    <p class="status" id="status"><span class="dot"></span>Aguardando pagamento…</p>
+    <div id="after"></div>
+    <a class="back" id="back" href="/checkout.html" style="display:none">← Voltar e gerar um novo Pix</a>
+  </main>
+
+  <p class="fine">Pagamento processado via Pix. Acesso liberado após a confirmação.<br>Conteúdo adulto — proibido para menores de 18 anos.</p>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const demo = params.get("demo") === "1";
+
+// QR de exemplo (desenho ilustrativo, NÃO é um Pix pagável)
+function demoQr() {
+  let seed = 42; const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+  const n = 29, cell = 10, size = n * cell; let rects = "";
+  const finder = (x, y) => `<rect x="${x*cell}" y="${y*cell}" width="${7*cell}" height="${7*cell}" fill="#111"/><rect x="${(x+1)*cell}" y="${(y+1)*cell}" width="${5*cell}" height="${5*cell}" fill="#fff"/><rect x="${(x+2)*cell}" y="${(y+2)*cell}" width="${3*cell}" height="${3*cell}" fill="#111"/>`;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const inFinder = (x < 8 && y < 8) || (x > n - 9 && y < 8) || (x < 8 && y > n - 9);
+    if (!inFinder && rnd() > 0.52) rects += `<rect x="${x*cell}" y="${y*cell}" width="${cell}" height="${cell}" fill="#111"/>`;
+  }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}"><rect width="${size}" height="${size}" fill="#fff"/>${rects}${finder(0,0)}${finder(n-7,0)}${finder(0,n-7)}</svg>`;
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
+
+let charge = null;
+try { charge = JSON.parse(localStorage.getItem("vh_pix_charge") || sessionStorage.getItem("vh_pix_charge") || "null"); } catch {}
+
+if (charge && charge.demo && !charge.qrCodeUrl) charge.qrCodeUrl = demoQr();
+if (charge && charge.demo) $("demo").style.display = "block";
+if (demo || !charge) {
+  charge = {
+    demo: true, plan: "Mensal", amount: 24.90, email: "cliente@email.com",
+    qrCodeUrl: demoQr(),
+    qrCopyPaste: "00020126580014br.gov.bcb.pix0136PROTOTIPO-EXEMPLO-NAO-PAGUE520400005303986540524.905802BR5913VIVIANE HOTWIFE6009SAO PAULO62070503***6304ABCD",
+    paymentId: "prototipo-demo", orderToken: "", expiresAt: Date.now() + 600000
+  };
+  $("demo").style.display = "block";
+}
+
+$("plan").textContent = "Plano " + (charge.plan || "");
+$("email").textContent = charge.email || "";
+$("amount").textContent = "R$ " + Number(charge.amount || 0).toFixed(2).replace(".", ",");
+if (charge.qrCodeUrl) $("qr").src = charge.qrCodeUrl; else $("qr").alt = "Use o copia e cola abaixo";
+$("code").value = charge.qrCopyPaste || "";
+
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("code").value); }
+  catch { $("code").select(); document.execCommand("copy"); }
+  $("copy").textContent = "Copiado! ✅ Cole no app do seu banco";
+  setTimeout(() => $("copy").textContent = "Copiar código Pix", 3000);
+};
+
+// ---- cronômetro de 10 minutos (conta a partir da geração da cobrança) ----
+const expiresAt = charge.expiresAt || (Date.now() + 600000);
+let pollTimer = null, paid = false;
+function tick() {
+  const resta = Math.max(0, Math.round((expiresAt - Date.now()) / 1000));
+  $("countdown").textContent = String(Math.floor(resta / 60)).padStart(2, "0") + ":" + String(resta % 60).padStart(2, "0");
+  $("bar").style.width = (resta / 600 * 100) + "%";
+  $("countdown").classList.toggle("urgent", resta <= 60 && resta > 0);
+  if (resta <= 0 && !paid) {
+    clearInterval(tickTimer); clearInterval(pollTimer);
+    $("card").classList.add("expired");
+    $("status").textContent = "⏰ Tempo esgotado: esse código foi encerrado. Gere um novo para pagar.";
+    $("back").style.display = "block";
+  }
+}
+const tickTimer = setInterval(tick, 1000); tick();
+
+// ---- confirmação automática (mesma lógica do checkout atual) ----
+function onPaid(accessLink) {
+  if (paid) return; paid = true;
+  clearInterval(tickTimer); clearInterval(pollTimer);
+  try { localStorage.removeItem("vh_pix_charge"); sessionStorage.removeItem("vh_pix_charge"); } catch {}
+  const agora = new Date().toLocaleString("pt-BR");
+  $("status").innerHTML = "✅ Pagamento confirmado!";
+  $("after").innerHTML =
+    '<div class="receipt"><p class="ok">✅ Comprovante de pagamento</p>' +
+    '<p><strong>Viviane Hotwife</strong><br>Plano: ' + charge.plan +
+    '<br>Valor: R$ ' + Number(charge.amount).toFixed(2).replace(".", ",") +
+    '<br>Data: ' + agora + '<br>E-mail: ' + (charge.email || "") +
+    '<br><small style="color:#b9aeb4">Código do pagamento: ' + charge.paymentId + '</small></p></div>' +
+    '<button class="copy" onclick="window.print()">Salvar / imprimir comprovante</button>' +
+    '<p style="margin-top:18px;line-height:1.5">Assinatura confirmada! 🎉<br>Crie sua senha para entrar nas fotos aqui no site:</p>' +
+    '<input id="newpass" type="password" autocomplete="new-password" placeholder="Crie uma senha (mín. 6 caracteres)">' +
+    '<button id="create-access" class="copy">Criar meu acesso e ver as fotos</button>' +
+    '<p class="hint">Seu login é o e-mail ' + (charge.email || "") + '</p>' +
+    (accessLink ? '<p style="margin-top:12px">Também tem o canal VIP no Telegram: <a style="color:#ff2e63;font-weight:800" href="' + accessLink + '">entrar no canal</a></p>' : "");
+  $("create-access").onclick = async () => {
+    if (charge.demo) { alert("Protótipo: aqui o cliente criaria a senha e entraria nas fotos."); return; }
+    const btn = $("create-access"); btn.disabled = true; btn.textContent = "Criando...";
+    const r = await fetch("/api/register", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ paymentId: charge.paymentId, orderToken: charge.orderToken, email: charge.email, password: $("newpass").value }) });
+    if (r.ok) { location.href = "/fotos"; return; }
+    const rd = await r.json().catch(() => ({}));
+    btn.disabled = false; btn.textContent = "Criar meu acesso e ver as fotos";
+    alert(rd.error || "Não foi possível criar o acesso");
+  };
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+if (charge.demo) {
+  $("simulate").onclick = () => onPaid(null);
+} else {
+  const check = async () => {
+    const s = await (await fetch("/api/status/" + encodeURIComponent(charge.paymentId) + "?t=" + encodeURIComponent(charge.orderToken || ""))).json().catch(() => ({}));
+    if (s.paid) onPaid(s.accessLink);
+  };
+  pollTimer = setInterval(check, 4000); check();
+}
+</script>
+</body>
+</html>

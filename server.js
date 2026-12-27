@@ -442,6 +442,20 @@ const server = http.createServer(async (req, res) => {
     }
     if (url.pathname === "/health") return sendJson(res, 200, { ok: true });
 
+    // Portinha de saude pro sentinela: diz so se o token DominiPay esta valendo,
+    // sem mostrar token, saldo nem nenhum dado. Resultado em cache por 55s.
+    if (url.pathname === "/api/saude-pix" && req.method === "GET") {
+      const agora = Date.now();
+      if (!global.__saudePix || agora - global.__saudePix.at > 55000) {
+        let ok = false;
+        try {
+          if (TOKEN) { const r = await dominipay("GET", "/api-public/balance"); ok = r.status >= 200 && r.status < 300; }
+        } catch { ok = false; }
+        global.__saudePix = { at: agora, ok };
+      }
+      return sendJson(res, global.__saudePix.ok ? 200 : 502, { ok: global.__saudePix.ok });
+    }
+
     if (url.pathname !== "/" && url.pathname !== "/pagamento" && url.pathname !== "/pix" && url.pathname !== "/checkout" && url.pathname !== "/checkout.html" && url.pathname !== "/links.html" && url.pathname !== "/links" && url.pathname !== "/painel" && url.pathname !== "/painel.html") return sendJson(res, 404, { error: "Nao encontrado" });
     const host = String(req.headers.host || "").toLowerCase();
     const isRootDomain = host === "vivianehotwife.com.br" || host === "www.vivianehotwife.com.br";

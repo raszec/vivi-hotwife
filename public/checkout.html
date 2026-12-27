@@ -107,7 +107,7 @@ $("pay").onclick = async () => {
     if (!r.ok) throw new Error(d.error || "Erro ao gerar o Pix");
     try { localStorage.setItem("pixOrder", JSON.stringify({ ...d, email: $("email").value.trim(), createdAt: Date.now() })); } catch(e) {}
     if (pixTab && !pixTab.closed) { pixTab.location.href = "/pix"; $("msg").textContent = "Seu Pix abriu em outra aba. Pague por lá — a confirmação é automática."; }
-    else { $("msg").innerHTML = 'Seu Pix foi gerado. <a href="/pix" target="_blank" rel="noopener" style="color:#ff2e63;font-weight:800">Toque aqui para abrir a aba do Pix</a>.'; }
+    else { $("msg").textContent = "Seu Pix abriu em outra aba. Pague por lá — a confirmação é automática."; }
     $("pay").disabled = false; $("pay").textContent = "Pagar com Pix"; return;
     if (d.qrCodeUrl) { $("qr").src = d.qrCodeUrl; $("qr").style.display = "inline-block"; }
     $("code").value = d.qrCopyPaste || "";

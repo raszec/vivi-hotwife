@@ -40,6 +40,10 @@
   .lock{background:#161318;border:1.5px solid #2c232b;border-radius:16px;padding:18px 8px;text-align:center;font-size:26px}
   .lock small{display:block;font-size:12px;color:#b9aeb4;margin-top:6px;line-height:1.35}
   h2{font-size:20px;margin:6px 0 14px}
+#overlay{position:fixed;inset:0;z-index:50;overflow-y:auto;padding:24px 16px 40px;display:none;background:radial-gradient(ellipse at 18% 12%,#6b0010 0%,#1c0006 42%,#000 100%)}
+#overlay .inner{max-width:430px;margin:0 auto;text-align:center}
+#overlay #pix{display:block}
+#closeOverlay{position:absolute;top:14px;right:16px;background:none;border:0;color:#fff;font-size:26px;cursor:pointer;z-index:51}
 </style>
 <style id="identidade-nova">
 body{background:radial-gradient(ellipse at 18% 12%,#6b0010 0%,#1c0006 42%,#000 100%) fixed!important}
@@ -80,14 +84,14 @@ body::before{content:"♡  ♡   ♡";position:fixed;top:8px;left:14px;font-size
     <a href="https://privacy.com.br/@kasalaventura" target="_blank" rel="noopener">Privacy</a>
   </div>
 
-  <div id="pix">
+  <div id="overlay"><button id="closeOverlay" aria-label="Fechar">✕</button><div class="inner"><div id="pix">
     <p><strong>Pague com o Pix abaixo</strong><br><small style="color:#b9aeb4">Escaneie o QR Code ou use o copia e cola no app do seu banco. A confirmação é automática.</small></p>
     <p style="background:#3a0d16;border:1px solid #ff2e63;border-radius:10px;padding:10px 12px;color:#ffd7e2;font-weight:700">⏰ Você tem <span id="countdown">10:00</span> para finalizar o pagamento. Depois desse prazo o código é encerrado e não será mais possível pagar por ele — será preciso gerar um novo.</p>
     <img id="qr" alt="QR Code Pix" style="display:none">
     <textarea id="code" rows="3" readonly></textarea>
     <button class="copy" id="copy">Copiar código Pix</button>
   </div>
-  <p id="msg"></p>
+  <p id="msg"></p></div></div>
   <p class="fine">Pagamento processado via Pix. Acesso liberado após a confirmação. Conteúdo adulto — proibido para menores de 18 anos.</p>
 </div>
 <script>
@@ -98,52 +102,63 @@ document.querySelectorAll(".plan").forEach(b => b.onclick = () => {
   b.classList.add("sel"); plan = b.dataset.plan;
 });
 $("copy").onclick = async () => { await navigator.clipboard.writeText($("code").value); $("copy").textContent = "Copiado! ✅"; };
-$("pay").onclick = () => {
+$("pay").onclick = async () => {
   const email = $("email").value.trim();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $("msg").textContent = "Preencha um e-mail válido."; return; }
+  if (!email.includes("@")) { $("msg").textContent = "Preencha um e-mail válido."; $("email").focus(); return; }
   if (!$("adult").checked) { $("msg").textContent = "Confirme que você tem 18 anos ou mais."; return; }
-  $("msg").textContent = "Seu Pix abriu em outra aba. Pague por lá — a confirmação é automática.";
-  window.open("/checkout?plan=" + encodeURIComponent(plan) + "&email=" + encodeURIComponent(email), "_blank");
-  return;
+  $("overlay").style.display = "block"; document.body.style.overflow = "hidden";
+  $("pix").innerHTML = "<h2>Gerando seu Pix...</h2><p>Só um instante, seu código já aparece aqui.</p>";
+  $("msg").textContent = "";
   try {
-    if (d.qrCodeUrl) { $("qr").src = d.qrCodeUrl; $("qr").style.display = "inline-block"; }
-    $("code").value = d.qrCopyPaste || "";
+    const r = await fetch("/api/checkout", { method: "POST", headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({ plan, email, adult: true }) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || "Erro ao gerar o Pix");
+    $("pix").innerHTML =
+      '<p><strong>Pague com o Pix abaixo</strong><br><small style="color:#b9aeb4">Escaneie o QR Code ou use o copia e cola no app do seu banco. A confirmação é automática.</small></p>' +
+      '<p style="background:#3a0d16;border:1px solid #ff2e63;border-radius:10px;padding:10px 12px;color:#ffd7e2;font-weight:700">⏰ Você tem <span id="countdown">10:00</span> para finalizar o pagamento.</p>' +
+      (d.qrCodeUrl ? '<img id="qr" alt="QR Code Pix" src="' + d.qrCodeUrl + '" style="width:min(300px,85vw);background:#fff;border-radius:14px;padding:10px">' : '') +
+      '<textarea id="code" rows="3" readonly style="width:100%;margin-top:12px;padding:12px;border-radius:12px;border:1.5px solid #2c232b;background:#161318;color:#fff;font-size:13px">' + (d.qrCopyPaste || "") + '</textarea>' +
+      '<button class="copy" id="copy" style="width:100%;margin-top:12px;padding:16px;border:0;border-radius:14px;font-size:16px;font-weight:800;background:linear-gradient(135deg,#ff2e63,#c4003a);color:#fff">Copiar código Pix</button>';
+    $("copy").onclick = async () => { await navigator.clipboard.writeText($("code").value); $("copy").textContent = "Copiado! ✅"; };
     $("msg").textContent = "Aguardando pagamento de R$ " + d.amount.toFixed(2).replace(".", ",") + "...";
-    let resta = 600; const cd = $("countdown");
-    const cdTimer = setInterval(() => { resta--; if (resta <= 0) { clearInterval(cdTimer); if (cd) cd.textContent = "00:00"; $("msg").textContent = "Tempo esgotado: gere um novo código para pagar."; return; } if (cd) cd.textContent = String(Math.floor(resta/60)).padStart(2,"0") + ":" + String(resta%60).padStart(2,"0"); }, 1000);
+    let resta = 600;
+    const cdTimer = setInterval(() => { resta--; const cd = $("countdown"); if (resta <= 0) { clearInterval(cdTimer); if (cd) cd.textContent = "00:00"; $("msg").textContent = "Tempo esgotado: feche e gere um novo código."; return; } if (cd) cd.textContent = String(Math.floor(resta/60)).padStart(2,"0") + ":" + String(resta%60).padStart(2,"0"); }, 1000);
     clearInterval(timer);
     timer = setInterval(async () => {
       const s = await (await fetch("/api/status/" + encodeURIComponent(d.paymentId) + "?t=" + encodeURIComponent(d.orderToken || ""))).json().catch(() => ({}));
       if (s.paid) {
-        clearInterval(timer);
+        clearInterval(timer); clearInterval(cdTimer);
         const agora = new Date().toLocaleString("pt-BR");
         $("pix").innerHTML =
           '<div style="text-align:left;background:#141014;border:1px dashed #3a2b33;border-radius:14px;padding:16px;line-height:1.7">' +
           '<p style="margin:0 0 8px;color:#7ee2a0;font-weight:800">✅ Comprovante de pagamento</p>' +
           '<p style="margin:0"><strong>Viviane Hotwife</strong><br>Plano: ' + d.plan + '<br>Valor: R$ ' + d.amount.toFixed(2).replace(".", ",") +
-          '<br>Data: ' + agora + '<br>E-mail: ' + $("email").value.trim() +
+          '<br>Data: ' + agora + '<br>E-mail: ' + email +
           '<br><small style="color:#b9aeb4">Código do pagamento: ' + d.paymentId + '</small></p></div>' +
-          '<button class="copy" onclick="window.print()" style="margin-top:12px">Salvar / imprimir comprovante</button>';
+          '<button class="copy" onclick="window.print()" style="width:100%;margin-top:12px;padding:16px;border:0;border-radius:14px;font-weight:800">Salvar / imprimir comprovante</button>';
         $("msg").innerHTML = "Assinatura confirmada! 🎉<br>Crie sua senha para entrar nas fotos aqui no site:" +
           '<br><input id="newpass" type="password" autocomplete="new-password" placeholder="Crie uma senha (mín. 6 caracteres)" style="width:100%;margin-top:12px;padding:15px;border-radius:14px;border:1.5px solid #2c232b;background:#161318;color:#fff;font-size:16px">' +
-          '<button id="create-access" class="copy" style="background:linear-gradient(135deg,#ff2e63,#c4003a);color:#fff">Criar meu acesso e ver as fotos</button>' +
-          '<br><small style="color:#b9aeb4">Seu login é o e-mail ' + $("email").value.trim() + '</small>' +
+          '<button id="create-access" style="width:100%;margin-top:12px;padding:16px;border:0;border-radius:14px;font-weight:800;background:linear-gradient(135deg,#ff2e63,#c4003a);color:#fff">Criar meu acesso e ver as fotos</button>' +
+          '<br><small style="color:#b9aeb4">Seu login é o e-mail ' + email + '</small>' +
           (s.accessLink ? '<br><br>Também tem o canal VIP no Telegram: <a style="color:#ff2e63;font-weight:800" href="' + s.accessLink + '">entrar no canal</a>' : "");
         $("create-access").onclick = async () => {
           const btn = $("create-access"); btn.disabled = true; btn.textContent = "Criando...";
-          const r = await fetch("/api/register", { method: "POST", headers: {"Content-Type":"application/json"},
-            body: JSON.stringify({ paymentId: d.paymentId, orderToken: d.orderToken, email: $("email").value.trim(), password: $("newpass").value }) });
-          const rd = await r.json().catch(() => ({}));
-          if (r.ok) { location.href = "/fotos"; return; }
+          const rr = await fetch("/api/register", { method: "POST", headers: {"Content-Type":"application/json"},
+            body: JSON.stringify({ paymentId: d.paymentId, orderToken: d.orderToken, email, password: $("newpass").value }) });
+          const rd = await rr.json().catch(() => ({}));
+          if (rr.ok) { location.href = "/fotos"; return; }
           btn.disabled = false; btn.textContent = "Criar meu acesso e ver as fotos";
           alert(rd.error || "Não foi possível criar o acesso");
         };
-        $("pay").textContent = "Pago ✅"; $("pay").disabled = true;
       }
     }, 4000);
-  } catch (e) { $("msg").textContent = e.message; }
-  $("pay").disabled = false; if ($("pay").textContent === "Gerando Pix...") $("pay").textContent = "Pagar com Pix";
+  } catch (e) {
+    $("pix").innerHTML = "<h2>Não deu pra gerar</h2><p>" + e.message + "</p>";
+    $("msg").textContent = "Feche esta tela e tente de novo.";
+  }
 };
+$("closeOverlay").onclick = () => { $("overlay").style.display = "none"; document.body.style.overflow = ""; };
 </script>
 </body>
 </html>
